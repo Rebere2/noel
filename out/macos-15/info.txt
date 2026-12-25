@@ -29,6 +29,6 @@ Resolutions for rotation 0:
 Execute the command below to set your screens to the current arrangement. If screen ids are switching, please run `displayplacer --help` for info on using contextual or serial ids instead of persistent ids.
 
 displayplacer "id:4CEC42C5-A2BF-4028-BA53-9EDD5ED3D71B res:1024x768 hz:60 color_depth:7 enabled:true scaling:off origin:(0,0) degree:0"
- 94.7 /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
-  1.0 perl /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T//noel.iDrEQo/lecteur.pl /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T//noel.iDrEQo/film 70 240 merry christmas, wherever you are.
+147.5 /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+  2.8 perl /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T//noel.LqYSM4/lecteur.pl /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T//noel.LqYSM4/film 70 240 merry christmas, wherever you are.
 retour: 24 80 COLORTERM= v=455.1
