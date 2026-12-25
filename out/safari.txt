@@ -1,0 +1,9 @@
+== safari normal [None, None]
+ECHEC safari normal Message: A JavaScript exception occured: Can't find variable: gl
+
+== safari sans-msaa [None, None]
+ECHEC safari sans-msaa Message: A JavaScript exception occured: Can't find variable: gl
+
+== safari sans-hdr [None, None]
+ECHEC safari sans-hdr Message: A JavaScript exception occured: Can't find variable: gl
+
