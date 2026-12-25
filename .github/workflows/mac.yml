@@ -26,10 +26,10 @@ jobs:
           echo "retour: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION" | tee /tmp/fini; sleep 60
           C
           sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command
-          (screencapture -x -v -V 40 $D/ecran.mov || true) &
-          sleep 2; open -a Terminal /tmp/noel.command
+          sleep 6; for k in 1 2 3 4 5 6; do screencapture -x -v -V 42 $D/ecran.mov & P=$!; sleep 4; kill -0 $P 2>/dev/null && break; echo "reprise $k"; sleep 3; done
+          open -a Terminal /tmp/noel.command
           sleep 15; ps -Ao %cpu,command | grep -E 'MacOS/Terminal|lecteur' | grep -v grep | tee -a $D/info.txt
-          wait || true; pkill -INT -f lecteur.pl || true; sleep 5; screencapture -x $D/fin.png || true; cat /tmp/fini >> $D/info.txt; ls -la $D
+          wait $P || true; sleep 2; pkill -INT -f lecteur.pl || true; sleep 5; screencapture -x $D/fin.png || true; cat /tmp/fini >> $D/info.txt; ls -la $D
       - run: |
           git config user.name essai; git config user.email essai@users.noreply.github.com
           git add -f out; git commit -qm "Résultat (temporaire)"; for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 3; done
