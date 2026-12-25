@@ -325,8 +325,8 @@ const FS_POST = LIGHT + `in vec2 q; out vec4 o; uniform sampler2D uTex, uBloom; 
 void main(){ vec3 c=texture(uTex,q).rgb+texture(uBloom,q).rgb*.42; c*=1.02;
   c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2));
   c=mix(c,c*c*(3.-2.*c),.18); c+=vec3(.012,.008,.016);
-  vec2 v=(q-vec2(.5,.58))*vec2(1.05,1.); c*=1.-.55*ss(.32,.85,length(v)); c*=ss(uFoot-.015,uFoot+.10,q.y);
-  c+=(hash(q*uRes+fract(uT)*61.)-.5)*.018*ss(uFoot,uFoot+.1,q.y); o=vec4(c,1.); }`;
+  vec2 v=(q-vec2(.5,.58))*vec2(1.05,1.); c*=1.-.45*ss(.40,.95,length(v)); c*=ss(uFoot-.015,uFoot+.10,q.y);
+  c+=(hash(q*uRes+fract(uT)*61.)-.5)*.0*ss(uFoot,uFoot+.1,q.y); o=vec4(c,1.); }`;
 
 // ---- la mise en scène -------------------------------------------------------
 const cv = document.getElementById("c");
@@ -401,7 +401,7 @@ function label() {
   x.textAlign = "center"; x.textBaseline = "alphabetic"; let size = 190; const font = () => x.font = `${size}px Hand,"Snell Roundhand",cursive`;
   font(); const wide = max(x.measureText(MSG.l1).width, x.measureText(MSG.l2).width); size = min(190, size * c.width * .88 / wide); font();
   [[MSG.l1, "#f00", MSG.l2 ? .47 : .60], [MSG.l2, "#0f0", .79]].forEach(([s, col, y], i) => { const w = x.measureText(s).width / c.width;
-    x.fillStyle = x.strokeStyle = col; x.lineWidth = 3; x.fillText(s, c.width / 2, c.height * y); x.strokeText(s, c.width / 2, c.height * y);
+    x.fillStyle = x.strokeStyle = col; x.lineWidth = 9; x.fillText(s, c.width / 2, c.height * y); x.strokeText(s, c.width / 2, c.height * y);
     INK[2 * i] = .5 - w / 2 - .02; INK[2 * i + 1] = .5 + w / 2 + .03; });
   return texture(c, gl.CLAMP_TO_EDGE);
 }
@@ -419,8 +419,8 @@ function scene(t) {
 }
 let spin = 0, drag = null;
 function camera(t) {
-  const k = ss(4.4, 7.9, t), a = (mix(-.46, .0, ss(0, 4, t)) - .10 * ss(8, 13, t)) + spin + .05 * sin(max(0, t - 13) * .25);
-  const H = mix(2.05, 5.3, k), Wd = mix(2.25, 3.5, k), c = [0, mix(.70, 2.52, k), 0], el = mix(.17, .075, k), foot = .23, f = 1 / tan(.235);
+  const k = ss(4.4, 7.9, t), a = (mix(-.42, .0, ss(-.4, 1.4, t)) - .10 * ss(8, 13, t)) + spin + .05 * sin(max(0, t - 13) * .25);
+  const zo = ss(-.2, .9, t) * (1 - ss(3.0, 3.85, t)); const H = mix(mix(2.0, 1.16, zo), 5.35, k), Wd = mix(2.25, 3.5, k), c = [0, mix(mix(.66, .47, zo), 2.45, k), 0], el = mix(.17, .075, k), foot = 0, f = 1 / tan(.235);
   const asp = cv.width / cv.height, d = max(H * f / 2 / (1 - foot), Wd * f / 2 / asp) + mix(.75, .6, k);
   const e = [sin(a) * cos(el) * d, c[1] + sin(el) * d, cos(a) * cos(el) * d], n = .3, z = 60;
   const P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, -foot, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0]);
@@ -496,7 +496,7 @@ function render(t) {
   let src = T.main; T.mips.forEach((m, i) => { blur(src, m, i ? 0 : .75); src = m; });
   for (let i = T.mips.length - 1; i >= 0; i--) { gl.disable(gl.BLEND); blur(T.mips[i], T.ups[i]); if (i < T.mips.length - 1) { gl.enable(gl.BLEND); blur(T.ups[i + 1], T.ups[i]); } }
   gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, T.w, T.h); bind(3, T.main.t); bind(4, T.ups[0].t);
-  pPost.use({ ...eye, uTex: 3, uBloom: 4, uFoot: .22 }); draw(none);
+  pPost.use({ ...eye, uTex: 3, uBloom: 4, uFoot: -1 }); draw(none);
 }
 
 // ---- le code qui défile est vraiment celui qui dessine ----------------------

@@ -1,6 +1,6 @@
 # 🎄 noel
 
-Un cadeau s'ouvre, un sapin en sort. Animation 3D temps réel écrite à la main en WebGL 2, sans aucune dépendance.
+Un cadeau s'ouvre et un sapin en sort, **directement dans le Terminal**.
 
 ## Lancer (Terminal du Mac)
 
@@ -8,21 +8,21 @@ Un cadeau s'ouvre, un sapin en sort. Animation 3D temps réel écrite à la main
 curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash
 ```
 
-Avec tes propres mots (ligne 1, ligne 2, phrase de fin) :
+Avec ta propre phrase de fin :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash -s -- "pour toi" "mon amour" "joyeux noël, où que tu sois."
+curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash -s -- "joyeux noël, où que tu sois."
 ```
 
-Rien n'est installé : la page est téléchargée dans un dossier temporaire, puis ouverte dans le navigateur.
-
 - **Espace** : rejouer
-- **Glisser** : tourner autour
-- **F** : plein écran
+- **N'importe quelle autre touche** : quitter
 
-## Fichiers
+Rien n'est installé. La fenêtre s'agrandit pendant l'animation, puis retrouve sa taille, sa police et ses couleurs.
 
-- `index.html` : toute l'animation (le code qui défile à l'écran est le vrai code du sapin)
-- `noel.sh` : télécharge et ouvre la page
+## Comment ça marche
+
+- `noel.sh` : prépare la fenêtre, télécharge l'animation à la bonne taille et la joue avec `perl`, fourni avec macOS.
+- `images/` : l'animation, déjà convertie en caractères colorés (▘▚▟█…), en trois tailles, en 256 couleurs ou en couleurs complètes.
+- `source/` : le code qui la fabrique. `scene.html` dessine la scène 3D, `capture.py` en tire les images, `enc.c` et `pack.py` les changent en caractères.
 
 Police manuscrite : [Homemade Apple](https://fonts.google.com/specimen/Homemade+Apple), licence Apache 2.0.
