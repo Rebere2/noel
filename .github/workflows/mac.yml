@@ -1,0 +1,31 @@
+name: essai-mac
+on:
+  push:
+    branches: [test-mac]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Lancer la commande dans le Terminal et filmer
+        run: |
+          mkdir -p out; sw_vers; sysctl -n machdep.cpu.brand_string; system_profiler SPDisplaysDataType | head -30
+          open -a Terminal; sleep 6
+          osascript -e 'tell application "Terminal" to activate' -e 'tell application "Terminal" to set bounds of front window to {60, 60, 960, 560}' || true
+          screencapture -x out/00-terminal.png || true
+          (screencapture -x -v -V 42 out/ecran.mov || true) &
+          sleep 3
+          cat > cmd.txt <<'C'
+          curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash
+          C
+          CMD="$(sed 's/^ *//' cmd.txt)"
+          osascript -e "tell application \"Terminal\" to do script \"$CMD\" in front window" || true
+          for i in $(seq 1 30); do sleep 1; screencapture -x -t jpg out/s$(printf %02d $i).jpg || true; done
+          wait || true
+          osascript -e 'tell application "Terminal" to get contents of front window' > out/terminal.txt || true
+          ls -la out; cat out/terminal.txt || true; ps aux | grep -iE 'safari|chrome' | head -3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: out }
