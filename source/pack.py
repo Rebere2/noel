@@ -45,5 +45,5 @@ def variant(name,C,S,R,tc,lr,lt,da):
     print(name,q.stderr.decode(),'brut',round(len(d)/1e6,1),'Mo, compressé',round(os.path.getsize(fn)/1e6,2),'Mo, max/image',max(map(len,fr[1:]))//1024,'Ko')
 if __name__=='__main__':
     for arg in sys.argv[1:] or ['grand-256,240,60,70,0,230,120,0','moyen-256,150,37,45,0,200,200,0','petit-256,80,20,24,0,120,120,0',
-                               'grand-rvb,240,60,70,1,220,200,0','moyen-rvb,150,37,45,1,160,140,0','petit-rvb,80,20,24,1,90,80,0']:
+                               'grand-rvb,240,60,70,1,200,160,0','moyen-rvb,150,37,45,1,160,140,0','petit-rvb,80,20,24,1,90,80,0']:
         n,C,S,R,tc,lr,lt,da=arg.split(','); variant(n,int(C),int(S),int(R),int(tc),float(lr),float(lt),float(da))
