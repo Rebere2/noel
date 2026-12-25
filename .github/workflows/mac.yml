@@ -6,14 +6,31 @@ permissions:
   contents: write
 jobs:
   essai:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: |
-          pip3 install -q --break-system-packages selenium; sudo safaridriver --enable || true; mkdir -p out
-          (cd /tmp && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
-          python3 essai/diag.py safari 2>&1 | tee out/safari.txt || true
+          D=out/${{ matrix.os }}; mkdir -p $D; sw_vers | tee $D/info.txt
+          brew install -q displayplacer >/dev/null 2>&1 || true; displayplacer list 2>&1 | tee -a $D/info.txt | tail -30 || true
+          ID=$(displayplacer list | awk '/Persistent screen id/{print $4;exit}'); for m in 1440x900 1920x1080 1680x1050 1600x900; do displayplacer "id:$ID res:$m" && break; done || true
+          cat > /tmp/noel.command <<'C'
+          #!/bin/bash
+          clear
+          L='curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash'
+          printf 'macbook ~ %% '; sleep 1
+          for ((i=0;i<${#L};i++)); do printf '%s' "${L:$i:1}"; sleep .02; done; sleep .5; echo
+          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/test-mac
+          curl -fsSL $NOEL_URL/noel.sh | bash
+          echo "retour: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION"; sleep 60
+          C
+          sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command
+          (screencapture -x -v -V 42 $D/ecran.mov || true) &
+          sleep 2; open -a Terminal /tmp/noel.command
+          sleep 12; ps -Ao %cpu,command | grep -E 'Terminal|lecteur|osascript' | grep -v grep | head | tee -a $D/info.txt
+          ps -Ao tty,command | grep -E 'lecteur' | grep -v grep | head -2 | tee -a $D/info.txt
+          wait || true; pkill -INT -f lecteur.pl || true; sleep 5; screencapture -x $D/fin.png || true; ls -la $D
       - run: |
           git config user.name essai; git config user.email essai@users.noreply.github.com
-          git add -f out; git commit -qm "Résultat de l'essai (temporaire)"; git push
+          git add -f out; git commit -qm "Résultat (temporaire)"; for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 3; done
