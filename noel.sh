@@ -27,11 +27,11 @@ agrandir() { # une petite police et une grande fenêtre : plus de caractères, d
   if [ "${TERM_PROGRAM:-}" = "Apple_Terminal" ]; then
     ID="$(osa -e 'tell application "Terminal" to return id of front window')" && [ -n "$ID" ] || return 0
     AVANT="$(fenetre -e 'set k to background color' -e 'set p to position' \
-      -e 'return "" & font size & " " & number of columns & " " & number of rows & " " & item 1 of p & " " & item 2 of p & " " & item 1 of k & " " & item 2 of k & " " & item 3 of k')" || return 0
+      -e 'return "" & font size & " " & number of columns & " " & number of rows & " " & item 1 of p & " " & item 2 of p & " " & item 1 of k & " " & item 2 of k & " " & item 3 of k & " " & font name')" || return 0
     local s l c large haut w h
     read -r large haut <<<"$(osa -l JavaScript -e 'ObjC.import("AppKit"); var f = $.NSScreen.mainScreen.visibleFrame.size; Math.floor(f.width) + " " + Math.floor(f.height)')"
     for s in 9 8 7 6 5; do
-      read -r w h <<<"$(fenetre -e 'set background color to {0, 0, 0}' -e "set font size to $s" -e 'set number of columns to 240' -e 'set number of rows to 70' \
+      read -r w h <<<"$(fenetre -e 'set background color to {0, 0, 0}' -e 'set font name to "Menlo-Regular"' -e "set font size to $s" -e 'set number of columns to 240' -e 'set number of rows to 70' \
         -e 'set position to {0, 25}' -e 'set b to bounds' -e 'return "" & ((item 3 of b) - (item 1 of b)) & " " & ((item 4 of b) - (item 2 of b))')"
       sleep .3; read -r l c <<<"$(taille)"
       [ "$l" -ge 70 ] && [ "$c" -ge 240 ] && [ "${w:-0}" -le "${large:-9999}" ] && [ "${h:-0}" -le "${haut:-9999}" ] && return 0
@@ -47,7 +47,7 @@ ranger() { # on rend le Terminal comme on l'a trouvé
   printf '\033[0m\033[?25h\033[?1049l' >/dev/tty 2>/dev/null
   if [ -n "$AVANT" ]; then
     set -- $AVANT
-    fenetre -e "set background color to {$6, $7, $8}" -e "set font size to $1" -e "set number of columns to $2" -e "set number of rows to $3" -e "set position to {$4, $5}" >/dev/null
+    fenetre -e "set background color to {$6, $7, $8}" -e "set font name to \"${*:9}\"" -e "set font size to $1" -e "set number of columns to $2" -e "set number of rows to $3" -e "set position to {$4, $5}" >/dev/null
   fi
   [ -n "$DIR" ] && rm -rf "$DIR"
 }

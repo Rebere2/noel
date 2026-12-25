@@ -21,7 +21,7 @@ jobs:
           L='curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash'
           printf 'macbook ~ %% '; sleep 1
           for ((i=0;i<${#L};i++)); do printf '%s' "${L:$i:1}"; sleep .02; done; sleep .5; echo
-          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/main
+          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/test-mac
           curl -fsSL $NOEL_URL/noel.sh | bash
           echo "retour: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION" | tee /tmp/fini; sleep 60
           C
