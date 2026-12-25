@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   essai:
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-14] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
@@ -21,14 +21,14 @@ jobs:
           L='curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash'
           printf 'macbook ~ %% '; sleep 1
           for ((i=0;i<${#L};i++)); do printf '%s' "${L:$i:1}"; sleep .02; done; sleep .5; echo
-          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/test-mac
+          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/main
           curl -fsSL $NOEL_URL/noel.sh | bash
           echo "retour: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION" | tee /tmp/fini; sleep 60
           C
           sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command
           (screencapture -x -v -V 40 $D/ecran.mov || true) &
           sleep 2; open -a Terminal /tmp/noel.command
-          sleep 15; screencapture -x $D/milieu.png; ps -Ao %cpu,command | grep -E 'MacOS/Terminal|lecteur' | grep -v grep | tee -a $D/info.txt
+          sleep 15; ps -Ao %cpu,command | grep -E 'MacOS/Terminal|lecteur' | grep -v grep | tee -a $D/info.txt
           wait || true; pkill -INT -f lecteur.pl || true; sleep 5; screencapture -x $D/fin.png || true; cat /tmp/fini >> $D/info.txt; ls -la $D
       - run: |
           git config user.name essai; git config user.email essai@users.noreply.github.com
