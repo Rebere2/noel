@@ -6,7 +6,7 @@
 
 BASE="${NOEL_URL:-https://raw.githubusercontent.com/Rebere2/noel/main}"
 FIN="merry christmas, wherever you are."
-AVANT="" ETAT="" DIR=""
+AVANT="" ETAT="" DIR="" ID=""
 
 taille() { stty size </dev/tty 2>/dev/null || echo "24 80"; }
 
@@ -21,15 +21,20 @@ osa() {
   kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; return 1
 }
 
+fenetre() { osa -e 'tell application "Terminal"' -e "tell window id $ID" "$@" -e 'end tell' -e 'end tell'; }
+
 agrandir() { # une petite police et une grande fenêtre : plus de caractères, donc plus de détails
   if [ "${TERM_PROGRAM:-}" = "Apple_Terminal" ]; then
-    AVANT="$(osa -e 'tell application "Terminal" to tell front window to return ((font size as text) & " " & (number of columns as text) & " " & (number of rows as text))')" || return 0
-    local s l c
-    for s in 9 8 7 6; do
-      osa -e "tell application \"Terminal\"" -e "set font size of front window to $s" -e "set number of columns of front window to 240" \
-          -e "set number of rows of front window to 70" -e "set position of front window to {0, 25}" -e "end tell" >/dev/null || return 0
-      sleep .4; read -r l c <<<"$(taille)"
-      [ "$l" -ge 70 ] && [ "$c" -ge 240 ] && return 0
+    ID="$(osa -e 'tell application "Terminal" to return id of front window')" && [ -n "$ID" ] || return 0
+    AVANT="$(fenetre -e 'set k to background color' -e 'set p to position' \
+      -e 'return "" & font size & " " & number of columns & " " & number of rows & " " & item 1 of p & " " & item 2 of p & " " & item 1 of k & " " & item 2 of k & " " & item 3 of k')" || return 0
+    local s l c large haut w h
+    read -r large haut <<<"$(osa -l JavaScript -e 'ObjC.import("AppKit"); var f = $.NSScreen.mainScreen.visibleFrame.size; Math.floor(f.width) + " " + Math.floor(f.height)')"
+    for s in 9 8 7 6 5; do
+      read -r w h <<<"$(fenetre -e 'set background color to {0, 0, 0}' -e "set font size to $s" -e 'set number of columns to 240' -e 'set number of rows to 70' \
+        -e 'set position to {0, 25}' -e 'set b to bounds' -e 'return "" & ((item 3 of b) - (item 1 of b)) & " " & ((item 4 of b) - (item 2 of b))')"
+      sleep .3; read -r l c <<<"$(taille)"
+      [ "$l" -ge 70 ] && [ "$c" -ge 240 ] && [ "${w:-0}" -le "${large:-9999}" ] && [ "${h:-0}" -le "${haut:-9999}" ] && return 0
     done
   else
     printf '\033[8;70;240t' >/dev/tty; sleep .4
@@ -37,11 +42,12 @@ agrandir() { # une petite police et une grande fenêtre : plus de caractères, d
 }
 
 ranger() { # on rend le Terminal comme on l'a trouvé
+  trap '' INT TERM HUP
   [ -n "$ETAT" ] && stty "$ETAT" </dev/tty 2>/dev/null
   printf '\033[0m\033[?25h\033[?1049l' >/dev/tty 2>/dev/null
   if [ -n "$AVANT" ]; then
     set -- $AVANT
-    osa -e "tell application \"Terminal\"" -e "set font size of front window to $1" -e "set number of columns of front window to $2" -e "set number of rows of front window to $3" -e "end tell" >/dev/null
+    fenetre -e "set background color to {$6, $7, $8}" -e "set font size to $1" -e "set number of columns to $2" -e "set number of rows to $3" -e "set position to {$4, $5}" >/dev/null
   fi
   [ -n "$DIR" ] && rm -rf "$DIR"
 }
@@ -63,7 +69,8 @@ main() {
   else echo "Agrandis un peu la fenêtre (80 x 24 au minimum), puis relance." >&2; exit 1; fi
   case "${COLORTERM:-}" in truecolor|24bit) couleurs=rvb;; esac
 
-  curl -fsSL "$BASE/images/$nom-$couleurs.gz" -o "$DIR/film.gz" || { echo "Téléchargement impossible : vérifie ta connexion." >&2; exit 1; }
+  nom="${NOEL_FILM:-$nom-$couleurs}"
+  curl -fsSL "$BASE/images/$nom.gz" -o "$DIR/film.gz" || { echo "Téléchargement impossible : vérifie ta connexion." >&2; exit 1; }
   gzip -dc "$DIR/film.gz" >"$DIR/film" || exit 1
   ETAT="$(stty -g </dev/tty)"; stty -icanon -echo min 0 time 0 </dev/tty
   printf '\033[?1049h\033[?25l\033[48;5;16m\033[2J' >/dev/tty

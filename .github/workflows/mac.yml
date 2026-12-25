@@ -17,20 +17,18 @@ jobs:
           ID=$(displayplacer list | awk '/Persistent screen id/{print $4;exit}'); for m in 1440x900 1920x1080 1680x1050 1600x900; do displayplacer "id:$ID res:$m" && break; done || true
           cat > /tmp/noel.command <<'C'
           #!/bin/bash
-          clear
-          L='curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash'
-          printf 'macbook ~ %% '; sleep 1
-          for ((i=0;i<${#L};i++)); do printf '%s' "${L:$i:1}"; sleep .02; done; sleep .5; echo
-          export NOEL_URL=https://raw.githubusercontent.com/Rebere2/noel/test-mac
-          curl -fsSL $NOEL_URL/noel.sh | bash
-          echo "retour: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION"; sleep 60
+          clear; export NOEL_URL=file:///tmp/noel
+          for f in $(cat /tmp/films); do NOEL_FILM=$f bash -c 'cat /tmp/noel/noel.sh | bash'; echo "$f fini: $(stty size) COLORTERM=$COLORTERM v=$TERM_PROGRAM_VERSION" | tee -a /tmp/fini; done
+          sleep 60
           C
-          sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command
-          (screencapture -x -v -V 42 $D/ecran.mov || true) &
+          sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command; cp -R . /tmp/noel
+          echo "A-256 B-256 E-256 D-256 F-rvb G-rvb" > /tmp/films
+          (screencapture -x -v -V 125 /tmp/ecran.mov || true) &
           sleep 2; open -a Terminal /tmp/noel.command
-          sleep 12; ps -Ao %cpu,command | grep -E 'Terminal|lecteur|osascript' | grep -v grep | head | tee -a $D/info.txt
-          ps -Ao tty,command | grep -E 'lecteur' | grep -v grep | head -2 | tee -a $D/info.txt
-          wait || true; pkill -INT -f lecteur.pl || true; sleep 5; screencapture -x $D/fin.png || true; ls -la $D
+          for f in 1 2 3 4 5 6; do until pgrep -f lecteur.pl >/dev/null; do sleep .2; done; echo "film $f debut $(date +%s)" >> $D/info.txt; sleep 14; ps -Ao %cpu,command | grep MacOS/Terminal | grep -v grep | head -1 | tee -a $D/info.txt; pkill -INT -f lecteur.pl; while pgrep -f lecteur.pl >/dev/null; do sleep .1; done; done
+          wait || true; screencapture -x $D/fin.png || true; cat /tmp/fini >> $D/info.txt
+          cp essai/fps.py /tmp/; pip3 install -q --break-system-packages opencv-python-headless numpy; python3 /tmp/fps.py /tmp/ecran.mov | tee -a $D/info.txt
+          brew install -q ffmpeg >/dev/null 2>&1; ffmpeg -v error -i /tmp/ecran.mov -vf fps=1/3 -q:v 3 $D/i%03d.jpg; ls $D
       - run: |
           git config user.name essai; git config user.email essai@users.noreply.github.com
           git add -f out; git commit -qm "Résultat (temporaire)"; for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 3; done
