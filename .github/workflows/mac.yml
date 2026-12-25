@@ -7,28 +7,13 @@ permissions:
 jobs:
   essai:
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Lancer la commande dans le Terminal et filmer
-        run: |
-          mkdir -p out; sw_vers
-          cat > /tmp/noel.command <<'C'
-          #!/bin/bash
-          clear
-          L='curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash'
-          printf 'macbook ~ %% '; sleep 1
-          for ((i=0;i<${#L};i++)); do printf '%s' "${L:$i:1}"; sleep .03; done; sleep .6; echo
-          curl -fsSL https://raw.githubusercontent.com/Rebere2/noel/main/noel.sh | bash
-          date > /tmp/fini
-          printf 'macbook ~ %% '; sleep 60
-          C
-          sed -i '' 's/^          //' /tmp/noel.command; chmod +x /tmp/noel.command
-          (screencapture -x -v -V 45 out/ecran.mov || true) &
-          sleep 2; open -a Terminal /tmp/noel.command
-          for i in 04 08 12 16 20 24 28 32; do sleep 4; screencapture -x -t jpg out/s$i.jpg || true; done
-          wait || true; cat /tmp/fini || true; ps aux | grep -i 'MacOS/Safari' | head -3; ls -la out
-      - name: Rendre la vidéo
-        run: |
+      - run: |
+          pip3 install -q --break-system-packages selenium; sudo safaridriver --enable || true; mkdir -p out
+          python3 essai/diag.py safari 2>&1 | tee out/safari.txt || true
+          python3 essai/diag.py chrome 2>&1 | tee out/chrome.txt || true
+      - run: |
           git config user.name essai; git config user.email essai@users.noreply.github.com
-          git add out; git commit -qm "Résultat de l'essai (temporaire)"; git push
+          git add -f out; git commit -qm "Résultat de l'essai (temporaire)"; git push
