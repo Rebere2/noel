@@ -17,14 +17,17 @@ variants={'normal':src,
  'sans-msaa':src.replace('const SAMPLES = min(4,','const SAMPLES = 0 * min(4,'),
  'sans-hdr':src.replace('const HDR = !!','const HDR = false && !!').replace('|| !!gl.getExtension("EXT_color_buffer_half_float")','')}
 which=sys.argv[1]
+# version vivante, sans mode test : ce que voit vraiment la personne
+variants['vivant']=src
 d=webdriver.Safari() if which=='safari' else webdriver.Chrome()
 d.set_window_size(1024,700)
 for n,s in variants.items():
-    f=os.path.abspath(f'/tmp/{n}.html'); open(f,'w').write('<!doctype html><meta charset="utf-8"><script>window.TEST=1;window.onerror=(m)=>{window.ERRMSG=m}</script>'+s)
+    f=os.path.abspath(f'/tmp/{n}.html'); open(f,'w').write('<!doctype html><meta charset="utf-8"><script>window.TEST='+('0' if n=='vivant' else '1')+';window.onerror=(m)=>{window.ERRMSG=m}</script>'+s)
     try:
-        d.get('file://'+f); time.sleep(5)
+        d.get('http://localhost:8123/'+n+'.html'); time.sleep(5)
         print('==',which,n,d.execute_script('return [window.ready,window.ERRMSG]'))
+        if n=='vivant': d.save_screenshot(f'out/{which}-vivant.png'); continue
         for k,v in json.loads(d.execute_script(JS)).items(): print('  ',k,json.dumps(v))
-        d.save_screenshot(f'out/{which}-{n}.png')
+        print('   url',d.current_url); d.save_screenshot(f'out/{which}-{n}.png')
     except Exception as e: print('ECHEC',which,n,str(e)[:600])
 d.quit()
